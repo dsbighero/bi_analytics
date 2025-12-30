@@ -1,0 +1,50 @@
+# Database Configuration
+# Central configuration for database connections and table mappings
+
+# Source Database Configuration
+source:
+  type: postgresql  # or documentdb
+  connection_name: source-db-connection
+  database: source_db
+  schema: AI_Data
+  
+  # List of tables to ingest
+  tables:
+    users:
+      incremental: true
+      primary_key: user_id
+      update_column: updated_at
+    
+    orders:
+      incremental: true
+      primary_key: order_id
+      update_column: updated_at
+    
+    products:
+      incremental: false
+      primary_key: product_id
+    
+    order_items:
+      incremental: true
+      primary_key: order_item_id
+      update_column: created_at
+
+# Target Data Warehouse Configuration
+target:
+  type: postgresql
+  connection_name: target-dw-connection
+  database: bi_analytics
+  
+  schemas:
+    ods: ods
+    dwd: dwd
+    mart: mart
+    metadata: ods_metadata
+
+# Load Settings
+load_settings:
+  batch_size: 1000
+  max_connections: 5
+  timeout_seconds: 300
+  retry_attempts: 3
+  retry_delay_seconds: 60

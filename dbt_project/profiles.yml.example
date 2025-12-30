@@ -1,0 +1,47 @@
+# dbt Profile Configuration Example
+# Copy this file to ~/.dbt/profiles.yml and update with your credentials
+# DO NOT commit the actual profiles.yml with credentials to git
+
+bi_analytics:
+  target: dev
+  
+  outputs:
+    dev:
+      type: postgres
+      host: localhost  # Update with your PostgreSQL host
+      port: 5432
+      user: your_username  # Update with your username
+      password: your_password  # Update with your password or use env_var
+      # password: "{{ env_var('DBT_PASSWORD') }}"  # Recommended: use environment variable
+      dbname: bi_analytics_dev
+      schema: dwd  # Default schema
+      threads: 4
+      keepalives_idle: 0
+      connect_timeout: 10
+      search_path: public
+    
+    prod:
+      type: postgres
+      host: your-prod-host.amazonaws.com  # Update with your prod host
+      port: 5432
+      user: your_username
+      password: "{{ env_var('DBT_PASSWORD') }}"  # Always use env var in prod
+      dbname: bi_analytics_prod
+      schema: dwd
+      threads: 8
+      keepalives_idle: 0
+      connect_timeout: 10
+      search_path: public
+    
+    staging:
+      type: postgres
+      host: your-staging-host.amazonaws.com
+      port: 5432
+      user: your_username
+      password: "{{ env_var('DBT_PASSWORD') }}"
+      dbname: bi_analytics_staging
+      schema: dwd
+      threads: 4
+      keepalives_idle: 0
+      connect_timeout: 10
+      search_path: public

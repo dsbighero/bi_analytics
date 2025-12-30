@@ -1,0 +1,112 @@
+version: 2
+
+sources:
+  - name: ods
+    description: Operational Data Store - raw data from source systems
+    database: bi_analytics  # Update with your database name
+    schema: ods
+    tables:
+      # Example source tables
+      # Update these based on your actual source tables from AI_Data schema
+      
+      - name: ods_users
+        description: User data from source system
+        columns:
+          - name: user_id
+            description: Primary key for users
+            tests:
+              - unique
+              - not_null
+          - name: email
+            description: User email address
+            tests:
+              - not_null
+          - name: created_at
+            description: Account creation timestamp
+          - name: updated_at
+            description: Last update timestamp
+          - name: _ods_load_timestamp
+            description: ODS load timestamp
+          - name: _ods_source_table
+            description: Source table name
+          - name: _ods_source_system
+            description: Source system identifier
+      
+      - name: ods_orders
+        description: Order data from source system
+        columns:
+          - name: order_id
+            description: Primary key for orders
+            tests:
+              - unique
+              - not_null
+          - name: user_id
+            description: Foreign key to users
+            tests:
+              - not_null
+          - name: order_date
+            description: Order placement date
+          - name: total_amount
+            description: Total order amount
+          - name: status
+            description: Order status
+          - name: created_at
+            description: Record creation timestamp
+          - name: updated_at
+            description: Last update timestamp
+          - name: _ods_load_timestamp
+            description: ODS load timestamp
+      
+      - name: ods_products
+        description: Product data from source system
+        columns:
+          - name: product_id
+            description: Primary key for products
+            tests:
+              - unique
+              - not_null
+          - name: product_name
+            description: Product name
+          - name: category
+            description: Product category
+          - name: price
+            description: Product price
+          - name: created_at
+            description: Record creation timestamp
+          - name: updated_at
+            description: Last update timestamp
+          - name: _ods_load_timestamp
+            description: ODS load timestamp
+      
+      - name: ods_order_items
+        description: Order line items from source system
+        columns:
+          - name: order_item_id
+            description: Primary key for order items
+            tests:
+              - unique
+              - not_null
+          - name: order_id
+            description: Foreign key to orders
+            tests:
+              - not_null
+          - name: product_id
+            description: Foreign key to products
+            tests:
+              - not_null
+          - name: quantity
+            description: Quantity ordered
+          - name: unit_price
+            description: Price per unit
+          - name: created_at
+            description: Record creation timestamp
+          - name: _ods_load_timestamp
+            description: ODS load timestamp
+
+    # Freshness checks
+    freshness:
+      warn_after: {count: 24, period: hour}
+      error_after: {count: 48, period: hour}
+    
+    # Default for all tables
+    loaded_at_field: _ods_load_timestamp

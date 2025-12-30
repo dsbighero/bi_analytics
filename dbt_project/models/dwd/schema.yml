@@ -1,0 +1,178 @@
+version: 2
+
+models:
+  - name: dim_user
+    description: User dimension table with slowly changing dimension type 2
+    columns:
+      - name: user_key
+        description: Surrogate key for user dimension
+        tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: Natural key from source system
+        tests:
+          - not_null
+      - name: email
+        description: User email address
+      - name: full_name
+        description: User full name
+      - name: is_active
+        description: Flag indicating if user is active
+      - name: valid_from
+        description: Start date for this version of the record
+      - name: valid_to
+        description: End date for this version of the record
+      - name: is_current
+        description: Flag indicating if this is the current version
+        tests:
+          - not_null
+      - name: created_at
+        description: Record creation timestamp
+      - name: updated_at
+        description: Last update timestamp
+      - name: dbt_updated_at
+        description: dbt model update timestamp
+
+  - name: dim_product
+    description: Product dimension table
+    columns:
+      - name: product_key
+        description: Surrogate key for product dimension
+        tests:
+          - unique
+          - not_null
+      - name: product_id
+        description: Natural key from source system
+        tests:
+          - not_null
+      - name: product_name
+        description: Product name
+      - name: category
+        description: Product category
+      - name: subcategory
+        description: Product subcategory
+      - name: price
+        description: Current product price
+      - name: is_active
+        description: Flag indicating if product is active
+      - name: created_at
+        description: Record creation timestamp
+      - name: updated_at
+        description: Last update timestamp
+      - name: dbt_updated_at
+        description: dbt model update timestamp
+
+  - name: dim_date
+    description: Date dimension table for time-based analysis
+    columns:
+      - name: date_key
+        description: Surrogate key (YYYYMMDD format)
+        tests:
+          - unique
+          - not_null
+      - name: date_actual
+        description: Actual date
+        tests:
+          - unique
+          - not_null
+      - name: year
+        description: Year (YYYY)
+      - name: quarter
+        description: Quarter (1-4)
+      - name: month
+        description: Month (1-12)
+      - name: month_name
+        description: Month name (January-December)
+      - name: week
+        description: Week of year
+      - name: day_of_month
+        description: Day of month
+      - name: day_of_week
+        description: Day of week (1-7, Monday=1)
+      - name: day_name
+        description: Day name (Monday-Sunday)
+      - name: is_weekend
+        description: Flag indicating weekend
+      - name: is_holiday
+        description: Flag indicating holiday
+
+  - name: fct_orders
+    description: Order fact table with incremental loading
+    columns:
+      - name: order_key
+        description: Surrogate key for order fact
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Natural key from source system
+        tests:
+          - not_null
+      - name: user_key
+        description: Foreign key to user dimension
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_user')
+              field: user_key
+      - name: order_date_key
+        description: Foreign key to date dimension
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: order_date
+        description: Order timestamp
+      - name: total_amount
+        description: Total order amount
+        tests:
+          - not_null
+      - name: item_count
+        description: Number of items in order
+      - name: status
+        description: Order status
+      - name: created_at
+        description: Record creation timestamp
+      - name: updated_at
+        description: Last update timestamp
+      - name: dbt_updated_at
+        description: dbt model update timestamp
+
+  - name: fct_order_items
+    description: Order line items fact table
+    columns:
+      - name: order_item_key
+        description: Surrogate key for order item fact
+        tests:
+          - unique
+          - not_null
+      - name: order_item_id
+        description: Natural key from source system
+      - name: order_key
+        description: Foreign key to order fact
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fct_orders')
+              field: order_key
+      - name: product_key
+        description: Foreign key to product dimension
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_product')
+              field: product_key
+      - name: quantity
+        description: Quantity ordered
+        tests:
+          - not_null
+      - name: unit_price
+        description: Price per unit
+        tests:
+          - not_null
+      - name: extended_amount
+        description: Total line item amount (quantity * unit_price)
+      - name: dbt_updated_at
+        description: dbt model update timestamp

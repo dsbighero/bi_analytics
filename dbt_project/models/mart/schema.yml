@@ -1,0 +1,75 @@
+version: 2
+
+models:
+  - name: mart_sales_daily
+    description: Daily sales aggregation for reporting
+    columns:
+      - name: date_key
+        description: Foreign key to date dimension
+        tests:
+          - unique
+          - not_null
+      - name: date_actual
+        description: Actual date
+      - name: day_name
+        description: Name of the day
+      - name: total_orders
+        description: Total number of orders
+      - name: total_revenue
+        description: Total revenue amount
+      - name: total_items
+        description: Total number of items sold
+      - name: avg_order_value
+        description: Average order value
+      - name: unique_customers
+        description: Number of unique customers
+
+  - name: mart_product_performance
+    description: Product performance metrics for analysis
+    columns:
+      - name: product_key
+        description: Foreign key to product dimension
+        tests:
+          - unique
+          - not_null
+      - name: product_id
+        description: Natural product ID
+      - name: product_name
+        description: Product name
+      - name: category
+        description: Product category
+      - name: total_quantity_sold
+        description: Total quantity sold
+      - name: total_revenue
+        description: Total revenue generated
+      - name: order_count
+        description: Number of orders containing this product
+      - name: avg_unit_price
+        description: Average selling price
+
+  - name: mart_customer_summary
+    description: Customer summary metrics
+    columns:
+      - name: user_key
+        description: Foreign key to user dimension
+        tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: Natural user ID
+      - name: full_name
+        description: User full name
+      - name: email
+        description: User email
+      - name: first_order_date
+        description: Date of first order
+      - name: last_order_date
+        description: Date of most recent order
+      - name: total_orders
+        description: Total number of orders
+      - name: total_revenue
+        description: Total revenue from customer
+      - name: avg_order_value
+        description: Average order value
+      - name: customer_lifetime_value
+        description: Customer lifetime value

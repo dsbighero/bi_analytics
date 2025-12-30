@@ -1,0 +1,63 @@
+# AWS Glue Job Configuration
+
+# Job Definitions
+jobs:
+  ingest_source_tables:
+    name: bi-analytics-ods-ingest
+    description: Ingest source tables from AI_Data to ODS layer
+    script_location: s3://your-bucket/glue_jobs/ods/ingest_source_tables.py
+    
+    # Job parameters
+    role: arn:aws:iam::123456789012:role/GlueServiceRole
+    glue_version: "4.0"
+    worker_type: G.1X
+    number_of_workers: 2
+    max_capacity: null
+    timeout: 2880  # 48 hours in minutes
+    max_retries: 1
+    
+    # Default arguments
+    default_arguments:
+      --TempDir: s3://your-bucket/glue/temp/
+      --enable-metrics: true
+      --enable-continuous-cloudwatch-log: true
+      --enable-spark-ui: false
+      --job-language: python
+      --SOURCE_CONNECTION: source-db-connection
+      --SOURCE_DATABASE: source_db
+      --SOURCE_SCHEMA: AI_Data
+      --SOURCE_DB_TYPE: postgresql
+      --TARGET_CONNECTION: target-dw-connection
+      --TARGET_DATABASE: bi_analytics
+      --TABLES_TO_INGEST: users,orders,products,order_items
+      
+    # Schedule (cron expression)
+    schedule:
+      enabled: true
+      cron_expression: "cron(0 2 * * ? *)"  # Daily at 2 AM UTC
+      timezone: UTC
+    
+    # Tags
+    tags:
+      Environment: production
+      Project: bi-analytics
+      Layer: ods
+      ManagedBy: terraform
+
+# Connection Definitions
+connections:
+  source-db-connection:
+    name: source-db-connection
+    type: JDBC
+    connection_properties:
+      JDBC_CONNECTION_URL: jdbc:postgresql://source-host:5432/source_db
+      USERNAME: "{{resolve:secretsmanager:source-db-credentials:SecretString:username}}"
+      PASSWORD: "{{resolve:secretsmanager:source-db-credentials:SecretString:password}}"
+  
+  target-dw-connection:
+    name: target-dw-connection
+    type: JDBC
+    connection_properties:
+      JDBC_CONNECTION_URL: jdbc:postgresql://dw-host:5432/bi_analytics
+      USERNAME: "{{resolve:secretsmanager:dw-credentials:SecretString:username}}"
+      PASSWORD: "{{resolve:secretsmanager:dw-credentials:SecretString:password}}"
